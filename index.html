@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AadalAI — Demo & Feedback</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #181c24;
+      --muted: #9aa4b2;
+      --text: #f3f6fa;
+      --accent: #ff4d8d;
+      --accent-2: #6c63ff;
+      --border: #2a3140;
+      --ok: #22c55e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    h1 { margin: 0; font-size: 1.4rem; }
+    .badge {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 77, 141, 0.16);
+      color: #ff9bc0;
+      border: 1px solid rgba(255, 77, 141, 0.35);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    label { display: block; font-size: 0.88rem; color: var(--muted); margin-bottom: 6px; }
+    input, select, textarea, button {
+      font: inherit;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #101319;
+      color: var(--text);
+      padding: 10px 12px;
+      width: 100%;
+    }
+    textarea { min-height: 84px; resize: vertical; }
+    button {
+      cursor: pointer;
+      width: auto;
+      background: var(--accent);
+      border: none;
+      font-weight: 600;
+      padding: 10px 16px;
+    }
+    button.secondary {
+      background: #232936;
+      border: 1px solid var(--border);
+    }
+    .preview-box {
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      text-align: center;
+      color: var(--muted);
+      background: #12161e;
+    }
+    .item {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      margin-top: 12px;
+    }
+    .meta { font-size: 0.82rem; color: var(--muted); }
+    .status { font-size: 0.85rem; color: var(--ok); margin-top: 8px; min-height: 20px; }
+    .note-warn { font-size: 0.84rem; color: #fbbf24; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1 id="title">AadalAI — Interactive Demo</h1>
+        <div class="meta" id="subtitle">UI & feedback prototype (AI video generation not connected yet)</div>
+      </div>
+      <div class="row" style="width:auto;">
+        <span class="badge">DEMO</span>
+        <button class="secondary" id="langBtn" type="button">தமிழ்</button>
+      </div>
+    </header>
+
+    <section class="card">
+      <h2 id="previewHeading" style="margin:0 0 10px;font-size:1.05rem;">Sample Motion Preview</h2>
+      <div class="preview-box">
+        <div id="previewText">Upload a portrait &amp; dance clip in the full app to preview motion transfer.</div>
+        <div class="row" style="justify-content:center;margin-top:12px;">
+          <input id="imgInput" type="file" accept="image/*" style="max-width:320px;" />
+        </div>
+        <img id="thumb" alt="Preview" style="display:none;max-height:180px;margin:12px auto 0;border-radius:10px;" />
+      </div>
+      <div class="note-warn" id="demoNotice">
+        Note: This is a UI &amp; feedback demo only; AI video generation is not connected yet.
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 id="fbHeading" style="margin:0 0 12px;font-size:1.05rem;">Share Feedback</h2>
+      <form id="fbForm">
+        <div class="row">
+          <div style="flex:1;min-width:140px;">
+            <label id="lblRating" for="rating">Rating (1–5)</label>
+            <select id="rating">
+              <option value="5">5 ★</option>
+              <option value="4">4 ★</option>
+              <option value="3" selected>3 ★</option>
+              <option value="2">2 ★</option>
+              <option value="1">1 ★</option>
+            </select>
+          </div>
+          <div style="flex:1;min-width:140px;">
+            <label id="lblPriority" for="priority">Priority</label>
+            <select id="priority">
+              <option value="P1">P1 — Critical / Blocker</option>
+              <option value="P2" selected>P2 — Improvement</option>
+              <option value="P3">P3 — Nice to have</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-top:10px;">
+          <label id="lblNote" for="note">Note / Suggestion</label>
+          <textarea id="note" placeholder="What felt clear or confusing?"></textarea>
+        </div>
+
+        <div class="row" style="margin-top:12px;">
+          <button type="submit" id="saveBtn">Save Feedback</button>
+          <button type="button" class="secondary" id="copyBtn">Copy Summary</button>
+          <button type="button" class="secondary" id="clearBtn">Clear All</button>
+        </div>
+        <div class="status" id="statusMsg"></div>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2 id="listHeading" style="margin:0 0 8px;font-size:1.05rem;">Saved Feedback (<span id="count">0</span>)</h2>
+      <div id="list" class="meta">No feedback saved yet.</div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "aadalai_demo_feedback_v1";
+    let lang = "en";
+
+    const i18n = {
+      en: {
+        title: "AadalAI — Interactive Demo",
+        subtitle: "UI & feedback prototype (AI video generation not connected yet)",
+        langBtn: "தமிழ்",
+        previewHeading: "Sample Motion Preview",
+        previewText: "Upload a portrait & dance clip in the full app to preview motion transfer.",
+        demoNotice: "Note: This is a UI & feedback demo only; AI video generation is not connected yet.",
+        fbHeading: "Share Feedback",
+        lblRating: "Rating (1–5)",
+        lblPriority: "Priority",
+        lblNote: "Note / Suggestion",
+        notePlaceholder: "What felt clear or confusing?",
+        saveBtn: "Save Feedback",
+        copyBtn: "Copy Summary",
+        clearBtn: "Clear All",
+        listHeadingPrefix: "Saved Feedback",
+        emptyList: "No feedback saved yet.",
+        savedMsg: "Saved locally in this browser.",
+        copiedMsg: "Summary copied to clipboard.",
+        clearedMsg: "Cleared local feedback."
+      },
+      ta: {
+        title: "ஆடல்AI — சோதனை டெமோ",
+        subtitle: "UI & கருத்து சோதனை மட்டும் (AI வீடியோ உருவாக்கம் இன்னும் இணைக்கப்படவில்லை)",
+        langBtn: "English",
+        previewHeading: "மாதிரி இயக்க முன்னோட்டம்",
+        previewText: "முழு செயலியில் படம் மற்றும் நடன வீடியோவை இணைத்து இயக்கத்தைச் சோதிக்கலாம்.",
+        demoNotice: "குறிப்பு: இது UI & feedback demo மட்டும்தான்; AI video generation இன்னும் இணைக்கல.",
+        fbHeading: "கருத்து பதிவு செய்யவும்",
+        lblRating: "மதிப்பீடு (1–5)",
+        lblPriority: "முன்னுரிமை",
+        lblNote: "குறிப்பு / ஆலோசனை",
+        notePlaceholder: "எது தெளிவாக இருந்தது அல்லது குழப்பமாக இருந்தது?",
+        saveBtn: "கருத்தை சேமி",
+        copyBtn: "சுருக்கத்தை Copy செய்",
+        clearBtn: "அனைத்தையும் அழி",
+        listHeadingPrefix: "சேமிக்கப்பட்ட கருத்துகள்",
+        emptyList: "இன்னும் கருத்துகள் எதுவும் சேமிக்கப்படவில்லை.",
+        savedMsg: "இந்த browser-ல் சேமிக்கப்பட்டது.",
+        copiedMsg: "சுருக்கம் copy செய்யப்பட்டது.",
+        clearedMsg: "கருத்துகள் அழிக்கப்பட்டன."
+      }
+    };
+
+    function loadItems() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveItems(items) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function render() {
+      const t = i18n[lang];
+      document.getElementById("title").textContent = t.title;
+      document.getElementById("subtitle").textContent = t.subtitle;
+      document.getElementById("langBtn").textContent = t.langBtn;
+      document.getElementById("previewHeading").textContent = t.previewHeading;
+      document.getElementById("previewText").textContent = t.previewText;
+      document.getElementById("demoNotice").textContent = t.demoNotice;
+      document.getElementById("fbHeading").textContent = t.fbHeading;
+      document.getElementById("lblRating").textContent = t.lblRating;
+      document.getElementById("lblPriority").textContent = t.lblPriority;
+      document.getElementById("lblNote").textContent = t.lblNote;
+      document.getElementById("note").placeholder = t.notePlaceholder;
+      document.getElementById("saveBtn").textContent = t.saveBtn;
+      document.getElementById("copyBtn").textContent = t.copyBtn;
+      document.getElementById("clearBtn").textContent = t.clearBtn;
+
+      const items = loadItems();
+      document.getElementById("listHeading").innerHTML =
+        `${t.listHeadingPrefix} (<span id="count">${items.length}</span>)`;
+
+      const listEl = document.getElementById("list");
+      if (!items.length) {
+        listEl.innerHTML = `<div class="meta">${t.emptyList}</div>`;
+        return;
+      }
+
+      listEl.innerHTML = items.map((it, idx) => `
+        <div class="item">
+          <div><strong>#${idx + 1}</strong> · ${escapeHtml(it.rating)} ★ · <span class="badge">${escapeHtml(it.priority)}</span></div>
+          <div style="margin-top:6px;">${escapeHtml(it.note || "(no note)")}</div>
+          <div class="meta" style="margin-top:4px;">${escapeHtml(it.time || "")}</div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("langBtn").addEventListener("click", () => {
+      lang = lang === "en" ? "ta" : "en";
+      render();
+    });
+
+    document.getElementById("imgInput").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      const img = document.getElementById("thumb");
+      if (!file) {
+        img.style.display = "none";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        img.src = reader.result;
+        img.style.display = "block";
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("fbForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const rating = document.getElementById("rating").value;
+      const priority = document.getElementById("priority").value;
+      const note = document.getElementById("note").value.trim();
+      const items = loadItems();
+      items.unshift({
+        rating,
+        priority,
+        note,
+        time: new Date().toLocaleString()
+      });
+      const ok = saveItems(items);
+      document.getElementById("note").value = "";
+      document.getElementById("statusMsg").textContent = ok
+        ? i18n[lang].savedMsg
+        : "Storage error (check browser privacy settings).";
+      render();
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      const items = loadItems();
+      const lines = [
+        "AadalAI Demo Feedback Summary",
+        `Total: ${items.length}`,
+        ...items.map((it, i) => `${i + 1}. [${it.priority}] ${it.rating}★ — ${it.note || "-"}`)
+      ];
+      const text = lines.join("\n");
+      try {
+        await navigator.clipboard.writeText(text);
+        document.getElementById("statusMsg").textContent = i18n[lang].copiedMsg;
+      } catch {
+        document.getElementById("statusMsg").textContent = text;
+      }
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      saveItems([]);
+      document.getElementById("statusMsg").textContent = i18n[lang].clearedMsg;
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
